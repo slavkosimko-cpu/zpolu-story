@@ -106,3 +106,6 @@
 03.12.2026 | ETI | Egypt | The Grand Resort 4* (Hurghada) | 573
 03.12.2026 | Satur | Thajsko | Poznávací: Bangkok a Krabi (3*/4*) | 2939
 03.12.2026 | BUBO | Fínsko | Poznávací: Polárna žiara a lyžovačka v Levi (3*) | 3145
+04.12.2026 | Hydrotour | Omán | Fanar Hotel & Residences 5* (Salalah) | 1203
+04.12.2026 | Kartago | Vietnam | Melia Vinpearl Phu Quoc 5* (Phu Quoc) | 1217
+04.12.2026 | Dáka | Maďarsko | Poznávací: Adventná Budapešť (Holiday Beach 4*) | 164
