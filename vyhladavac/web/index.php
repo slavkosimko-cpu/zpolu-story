@@ -7,7 +7,7 @@ foreach (nacitaj('zajazdy') as $z) {
     foreach (buduce($z) as $x) $t[] = ['d'=>$x['d'], 'dni'=>$x['dni'], 'c'=>$ok ? $x['c'] : null, 'p'=>$ok ? $x['p'] : null, 'lm'=>!empty($x['lm'])];
     if ($t) $von[] = ['n'=>$z['nazov'], 's'=>$z['krajina'], 'o'=>$z['miesto'], 'h'=>(int)$z['hviezdy'], 'ck'=>$z['ck'], 'txt'=>$z['text'],
         'v'=>$z['doprava'], 'l'=>$z['odkial'], 'st'=>$z['strava'], 'ov'=>$z['overene'], 'a'=>!empty($z['auto']),
-        'je'=>$z['zahrna'] ?? '', 'nie'=>$z['nezahrna'] ?? '', 'f'=>$z['foto'] && !empty($z['fotook']) ? 'foto/'.$z['foto'] : '', 't'=>$t];
+        'je'=>strucne($z['zahrna'] ?? '', false), 'nie'=>strucne($z['nezahrna'] ?? '', true), 'f'=>$z['foto'] && !empty($z['fotook']) ? 'foto/'.$z['foto'] : '', 't'=>$t];
 }
 $json = json_encode($von, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
 header('Cache-Control: no-cache');

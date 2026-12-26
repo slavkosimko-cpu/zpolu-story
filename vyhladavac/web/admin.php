@@ -97,7 +97,7 @@ button,.btn{display:inline-block;min-height:54px;border:0;border-radius:8px;back
 <div class="k"><button class="o">Uložiť zájazd</button><a class="btn s" href="admin.php">Späť bez uloženia</a></div></form>
 <?php else: $stare = array_filter($data, fn($z) => $z['verejny'] && buduce($z) && $z['overene'] < date('Y-m-d')); ?>
 <h1>Správa zájazdov</h1><div class="k"><a class="btn o" href="?novy">Pridať zájazd</a><a class="btn s" href="./">Pozrieť web</a><form method="post" class="i"><?= $token ?><button class="s" name="a" value="von">Odhlásiť</button></form></div>
-<?php $skryte = count(array_filter($data, fn($z) => !empty($z['auto']) && !$z['verejny'] && buduce($z))); if ($skryte): ?><form method="post" onsubmit="return confirm('Zverejniť <?= $skryte ?> stiahnutých zájazdov? Najprv musí CK súhlasiť.')"><?= $token ?><p><?= $skryte ?> stiahnutých zájazdov čaká na zverejnenie. <button class="o" name="a" value="vsetky">Zverejniť stiahnuté</button></p></form><?php endif ?>
+<?php $skryte = count(array_filter($data, fn($z) => !empty($z['auto']) && !$z['verejny'] && buduce($z))); if ($skryte): ?><form method="post" onsubmit="return confirm('Zverejniť <?= $skryte ?> stiahnutých zájazdov?')"><?= $token ?><p><?= $skryte ?> stiahnutých zájazdov čaká na zverejnenie. <button class="o" name="a" value="vsetky">Zverejniť stiahnuté</button></p></form><?php endif ?>
 <h2><?= count($data) ?> v databáze, dnes treba overiť: <?= count($stare) ?></h2>
 <?php uasort($data, fn($x, $y) => strcmp($x['overene'], $y['overene'])); foreach ($data as $id => $z): $b = buduce($z); ?>
 <div class="z"><h3><?= e($z['nazov']) ?></h3><p><?= e($z['krajina'].' · '.$z['ck']) ?> · voľné termíny: <?= count($b) ?><br><?php

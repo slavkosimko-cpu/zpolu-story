@@ -45,5 +45,16 @@ function datum($s) {
     }
     return null;
 }
+/** Zo zoznamu CK urobí krátky prehľad našimi slovami; text CK sa zákazníkom neukazuje. */
+function strucne($s, $nie) {
+    $a = $nie ? ['jedno(posteľ|lôžk)'=>'jednoposteľová izba', 'poisten'=>'cestovné poistenie', 'pobytov\S+ (taxa|tax|poplat)|miestn\S+ poplat'=>'pobytová taxa',
+        'batožin'=>'väčšia batožina', 'vstup'=>'vstupné', 'miestenk'=>'miestenka v autobuse', 'fakultat'=>'voliteľné výlety', 'parkov'=>'parkovné a poplatky za vjazd',
+        'transfer'=>'transfer podľa ponuky', 'vreckov'=>'vreckové', 'doprava - vlastná|vlastn\S+ doprav'=>'doprava', 'kompletn\S+ doprav|miestn\S+ doprav|MHD'=>'miestna doprava', 'víz'=>'vízum', 'prepitn'=>'prepitné', 'skipas'=>'skipas']
+      : ['leten'=>'letenka', 'autobus|autokar'=>'doprava autobusom', 'transfer'=>'transfer', 'ubytovan|\bnoc|izb'=>'ubytovanie', 'raňaj'=>'raňajky', 'polpenz'=>'polpenzia', 'all[ -]inclusive'=>'all inclusive',
+        'sprievodc'=>'sprievodca', 'delegát'=>'delegát', 'prehliad'=>'prehliadky podľa programu', 'trajekt'=>'trajekt', 'skipas'=>'skipas'];
+    $von = [];
+    foreach (explode('; ', $s) as $x) foreach ($a as $re => $n) if (preg_match("~$re~iu", $x)) { $von[$n] = 1; if ($nie) break; }
+    return implode(', ', array_keys($von));
+}
 function buduce($z) { return array_values(array_filter($z['terminy'], fn($t) => $t['d'] >= date('Y-m-d') && empty($t['x']))); }
 function overene($z) { return $z['overene'] >= date('Y-m-d', strtotime('-'.MAX_DNI.' days')); }
