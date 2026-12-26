@@ -14,7 +14,7 @@ op('m',uniq(Z.map(z=>z.d.slice(0,7))).sort(),x=>M[x.slice(5)-1]+' '+x.slice(0,4)
 op('v0',uniq(Z.map(z=>z.v)));op('st',STRAVA.slice(1).filter(s=>Z.some(z=>z.st===s)));
 const ceny=Z.map(sum).filter(x=>x!==null),max=Math.ceil(ceny.reduce((a,b)=>Math.max(a,b),100)/50)*50,c=$('c');
 c.min=Math.floor(ceny.reduce((a,b)=>Math.min(a,b),max-50)/50)*50;c.max=max;c.step=50;c.defaultValue=max;c.value=max;
-const foto=z=>z.f?`<img src="${e(z.f)}" alt="${e(z.n)}" loading="lazy">`:`<div class="bez">${e(z.s)}</div>`;
+const foto=z=>z.f?`<img src="${e(z.f)}" alt="${e(z.il?z.s+' – ilustračný obrázok':z.n)}" loading="lazy">${z.il?'<span class="il">Ilustračný obrázok</span>':''}`:`<div class="bez">${e(z.s)}</div>`;
 const kde=z=>e([z.s,z.o].filter(Boolean).join(', '));
 const cena=z=>z.c===null?'<div class="cena">Cenu overíme<small>zavolajte 0905 585 456</small></div>':`<div class="cena">${eur(sum(z))}<small>${z.a?'základná cena za osobu':'za osobu vrátane povinných príplatkov'}</small></div>`;
 function draw(){
@@ -29,7 +29,7 @@ function draw(){
 }
 const od=()=>{kolko=30;draw()};$('dalsie').addEventListener('click',()=>{kolko+=30;draw()});$('f').addEventListener('input',od);$('z').addEventListener('change',draw);$('f').addEventListener('submit',x=>x.preventDefault());$('f').addEventListener('reset',()=>setTimeout(od));
 $('v').addEventListener('click',x=>{const b=x.target.closest('button');if(!b)return;const z=Z[b.dataset.i],r=(a,t)=>t?`<dt>${a}</dt><dd>${t}</dd>`:'';
- $('g').innerHTML=foto(z)+`<div class="d"><h2>${e(z.n)}</h2><p class="txt">${e(z.txt)}</p><dl>${r('Miesto',kde(z))}${r('Termín',dat(z.d)+', '+dn(z.dni))}${r('Ďalšie termíny',Z.filter(x=>x.i===z.i&&x!==z).map(x=>dat(x.d)+', '+dn(x.dni)+(x.c===null?'':' – '+eur(sum(x)))).join('<br>'))}${r('Doprava',e([z.v,z.l].filter(Boolean).join(', ')))}${r('Strava',z.st===STRAVA[0]?'':e(z.st))}${r('Organizátor',e(z.ck))}${z.c===null?'':r('Základná cena',eur(z.c))+(z.a?'':r('Povinné príplatky',eur(z.p)))+r('Cena overená',dat(z.ov))}${r('V cene je',e(z.je))}${r('V cene nie je',e(z.nie))}</dl>${cena(z)}<p>Voľné miesta a cenu pred objednaním potvrdíme v cestovnej kancelárii.</p><div class="a"><a class="btn" href="tel:+421905585456">Zavolať 0905 585 456</a><a class="btn" href="mailto:agentura@zpolu.sk?subject=${encodeURIComponent('Dopyt: '+z.n+', '+dat(z.d))}">Napísať e-mail</a><button class="btn x" id="cl">Späť na zájazdy</button></div></div>`;
+ $('g').innerHTML='<div class="p">'+foto(z)+'</div>'+`<div class="d"><h2>${e(z.n)}</h2><p class="txt">${e(z.txt)}</p><dl>${r('Miesto',kde(z))}${r('Termín',dat(z.d)+', '+dn(z.dni))}${r('Ďalšie termíny',Z.filter(x=>x.i===z.i&&x!==z).map(x=>dat(x.d)+', '+dn(x.dni)+(x.c===null?'':' – '+eur(sum(x)))).join('<br>'))}${r('Doprava',e([z.v,z.l].filter(Boolean).join(', ')))}${r('Strava',z.st===STRAVA[0]?'':e(z.st))}${r('Organizátor',e(z.ck))}${z.c===null?'':r('Základná cena',eur(z.c))+(z.a?'':r('Povinné príplatky',eur(z.p)))+r('Cena overená',dat(z.ov))}${r('V cene je',e(z.je))}${r('V cene nie je',e(z.nie))}</dl>${cena(z)}<p>Voľné miesta a cenu pred objednaním potvrdíme v cestovnej kancelárii.</p><div class="a"><a class="btn" href="tel:+421905585456">Zavolať 0905 585 456</a><a class="btn" href="mailto:agentura@zpolu.sk?subject=${encodeURIComponent('Dopyt: '+z.n+', '+dat(z.d))}">Napísať e-mail</a><button class="btn x" id="cl">Späť na zájazdy</button></div></div>`;
  $('g').showModal();$('cl').onclick=()=>$('g').close()});
 draw();
 }

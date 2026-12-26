@@ -1,13 +1,23 @@
 <?php
 require __DIR__.'/lib.php';
+/** Obrázok krajiny: foto/krajiny/bulharsko.jpg (malé písmená, bez diakritiky, medzera = pomlčka). */
+function krajina_foto($k) {
+    static $m = [];
+    if (isset($m[$k])) return $m[$k];
+    $s = strtr(mb_strtolower($k), ['á'=>'a','ä'=>'a','č'=>'c','ď'=>'d','é'=>'e','í'=>'i','ĺ'=>'l','ľ'=>'l','ň'=>'n','ó'=>'o','ô'=>'o','ŕ'=>'r','š'=>'s','ť'=>'t','ú'=>'u','ý'=>'y','ž'=>'z']);
+    $s = trim(preg_replace('~[^a-z0-9]+~', '-', $s), '-');
+    foreach (['jpg','jpeg','png','webp'] as $p) if (is_file(__DIR__."/foto/krajiny/$s.$p")) return $m[$k] = "foto/krajiny/$s.$p";
+    return $m[$k] = '';
+}
 $von = [];
 foreach (nacitaj('zajazdy') as $z) {
     if (empty($z['verejny'])) continue;
     $ok = overene($z); $t = [];
     foreach (buduce($z) as $x) $t[] = ['d'=>$x['d'], 'dni'=>$x['dni'], 'c'=>$ok ? $x['c'] : null, 'p'=>$ok ? $x['p'] : null, 'lm'=>!empty($x['lm'])];
+    $f = $z['foto'] && !empty($z['fotook']) ? 'foto/'.$z['foto'] : ''; $kf = $f ? '' : krajina_foto($z['krajina']);
     if ($t) $von[] = ['n'=>$z['nazov'], 's'=>$z['krajina'], 'o'=>$z['miesto'], 'h'=>(int)$z['hviezdy'], 'ck'=>$z['ck'], 'txt'=>$z['text'],
         'v'=>$z['doprava'], 'l'=>$z['odkial'], 'st'=>$z['strava'], 'ov'=>$z['overene'], 'a'=>!empty($z['auto']),
-        'je'=>strucne($z['zahrna'] ?? '', false), 'nie'=>strucne($z['nezahrna'] ?? '', true), 'f'=>$z['foto'] && !empty($z['fotook']) ? 'foto/'.$z['foto'] : '', 't'=>$t];
+        'je'=>strucne($z['zahrna'] ?? '', false), 'nie'=>strucne($z['nezahrna'] ?? '', true), 'f'=>$f ?: $kf, 'il'=>$kf !== '', 't'=>$t];
 }
 $json = json_encode($von, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
 header('Cache-Control: no-cache');
