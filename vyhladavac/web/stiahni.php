@@ -51,8 +51,10 @@ function rozober($h) {
     if (preg_match('~ alebo ~u', $nazov)) $strava = 'podľa ponuky CK';
     if ($kat === $nazov) $kat = '';
     $txt = cisty(preg_replace('~<(script|style|nav|header|footer).*?</\1>~s', ' ', $h));
+    $kat = ['Kenská republika'=>'Keňa', 'Thajské kráľovstvo'=>'Thajsko', 'Vietnamská socialistická republika'=>'Vietnam', 'Azerbajdžanská republika'=>'Azerbajdžan', 'Srbská republika'=>'Srbsko', 'Česká republika'=>'Česko', 'Macedónsko'=>'Severné Macedónsko', 'Bosna Hercegovina'=>'Bosna a Hercegovina'][$kat] ?? $kat;
+    if (!$kat) foreach (['Mexiko'=>'Mexiko', 'Paríž'=>'Francúzsko'] as $x => $k) if (str_contains($nazov, $x)) $kat = $k;
     return ['nazov'=>$nazov, 'krajina'=>$kat ?: 'Rôzne', 'terminy'=>$t, 'nezahrna'=>$nie, 'zahrna'=>$zoz('is-in'), 'strava'=>$strava, 'hviezdy'=>preg_match('~\b([1-5])\*~', $nazov, $s) ? (int)$s[1] : 0,
-        'doprava'=>preg_match('~vlastn\S+ doprav|doprava - vlastná~iu', $nazov.' '.$nie) ? 'vlastná' : (preg_match('~\bLetecky\b~u', $txt) && !preg_match('~\bAutobusom\b~u', $txt) ? 'letecky' : 'autobusom')];
+        'doprava'=>preg_match('~vlastn\S+ doprav|doprava - vlastná~iu', $nazov.' '.$nie) ? 'vlastná' : (preg_match('~\bleteck|letenk~iu', $nazov) || preg_match('~\bLetecky\b~u', $txt) && !preg_match('~\bAutobusom\b~u', $txt) ? 'letecky' : 'autobusom')];
 }
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== __FILE__) return;
 if (PHP_SAPI !== 'cli' && (KOD_CRON === '' || !hash_equals(KOD_CRON, is_string($_GET['k'] ?? null) ? $_GET['k'] : ''))) { http_response_code(403); exit; }
