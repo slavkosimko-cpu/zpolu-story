@@ -1,0 +1,4 @@
+data/*.php
+data/zamok
+foto/*
+!foto/.htaccess
