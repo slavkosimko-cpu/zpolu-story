@@ -9,12 +9,22 @@ function krajina_foto($k) {
     foreach (['jpg','jpeg','png','webp'] as $p) if (is_file(__DIR__."/foto/krajiny/$s.$p")) return $m[$k] = "foto/krajiny/$s.$p";
     return $m[$k] = '';
 }
+function miesto_foto($id, $z) {
+    static $m = null, $sub = [];
+    $m ??= require __DIR__.'/miesta.php';
+    foreach ($m as [$k, $re, $s]) {
+        if ($k !== '' && $k !== $z['krajina'] || !preg_match("~$re~iu", $z['nazov'])) continue;
+        $sub[$s] ??= array_values(preg_grep('~/'.$s.'(-\d+)?\.(jpe?g|png|webp)$~', glob(__DIR__."/foto/miesta/$s*") ?: []));
+        if ($sub[$s]) return 'foto/miesta/'.basename($sub[$s][crc32((string)$id) % count($sub[$s])]);
+    }
+    return '';
+}
 $von = [];
-foreach (nacitaj('zajazdy') as $z) {
+foreach (nacitaj('zajazdy') as $id => $z) {
     if (empty($z['verejny'])) continue;
     $ok = overene($z); $t = [];
     foreach (buduce($z) as $x) $t[] = ['d'=>$x['d'], 'dni'=>$x['dni'], 'c'=>$ok ? $x['c'] : null, 'p'=>$ok ? $x['p'] : null, 'lm'=>!empty($x['lm'])];
-    $f = $z['foto'] && !empty($z['fotook']) ? 'foto/'.$z['foto'] : ''; $kf = $f ? '' : krajina_foto($z['krajina']);
+    $f = $z['foto'] && !empty($z['fotook']) ? 'foto/'.$z['foto'] : ''; $kf = $f ? '' : (miesto_foto($id, $z) ?: krajina_foto($z['krajina']));
     if ($t) $von[] = ['n'=>$z['nazov'], 's'=>$z['krajina'], 'o'=>$z['miesto'], 'h'=>(int)$z['hviezdy'], 'ck'=>$z['ck'], 'txt'=>$z['text'],
         'v'=>$z['doprava'], 'l'=>$z['odkial'], 'st'=>$z['strava'], 'ov'=>$z['overene'], 'a'=>!empty($z['auto']),
         'je'=>strucne($z['zahrna'] ?? '', false), 'nie'=>strucne($z['nezahrna'] ?? '', true), 'f'=>$f ?: $kf, 'il'=>$kf !== '', 't'=>$t];
