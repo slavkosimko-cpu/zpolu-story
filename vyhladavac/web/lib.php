@@ -1,7 +1,7 @@
 <?php
 require __DIR__.'/nastavenie.php';
 date_default_timezone_set('Europe/Bratislava');
-const STRAVA = ['bez stravy','raňajky','polpenzia','plná penzia','all inclusive','ultra all inclusive'];
+const STRAVA = ['podľa ponuky CK','bez stravy','raňajky','polpenzia','plná penzia','all inclusive','ultra all inclusive'];
 const DOPRAVA = ['letecky','autobusom','vlastná','loďou','vlakom'];
 const PREFIX = "<?php exit; ?>\n"; // súbor s dátami sa z webu nedá prečítať ani bez .htaccess
 
@@ -32,7 +32,8 @@ function uprav(callable $f) {
     return $r;
 }
 function cislo($s) {
-    $s = str_replace([' ', "\u{a0}", "\u{202f}", '€', ','], ['', '', '', '', '.'], trim((string)$s));
+    $s = str_replace([' ', "\u{a0}", "\u{202f}", '€'], '', trim((string)$s));
+    if (str_contains($s, ',') || preg_match('~^\d{1,3}(\.\d{3})+$~', $s)) $s = str_replace(['.', ','], ['', '.'], $s); // 3.059,00 = 3059
     return is_numeric($s) && $s >= 0 && $s < 1000000 ? round((float)$s, 2) : null;
 }
 function datum($s) {

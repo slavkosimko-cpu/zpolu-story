@@ -24,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = pole('id');
         if ($a === 'von') { session_destroy(); header('Location: admin.php'); exit; }
         if ($a === 'over') { uprav(function (&$d) use ($id) { if (isset($d[$id])) $d[$id]['overene'] = date('Y-m-d'); }); spat('Cena je označená ako dnes overená.'); }
+        if ($a === 'vsetky') { $n = uprav(function (&$d) { $n = 0; foreach ($d as &$z) if (!empty($z['auto']) && !$z['verejny'] && buduce($z)) { $z['verejny'] = true; $n++; } return $n; }); spat("Zverejnené zájazdy: $n."); }
         if ($a === 'zmaz') { uprav(function (&$d) use ($id) { unset($d[$id]); }); spat('Zájazd je vymazaný.'); }
         if ($a === 'uloz') {
             $z = ['foto'=>''];
@@ -56,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $id = isset($d[$id]) ? $id : bin2hex(random_bytes(6));
                     $z['foto'] = $novafoto ?: ($d[$id]['foto'] ?? '');
                     $z['overene'] = isset($_POST['overene']) ? date('Y-m-d') : ($d[$id]['overene'] ?? '2000-01-01');
-                    $d[$id] = $z;
+                    $d[$id] = $z + ($d[$id] ?? []);
                 });
                 spat('Zájazd je uložený.');
             }
@@ -96,10 +97,11 @@ button,.btn{display:inline-block;min-height:54px;border:0;border-radius:8px;back
 <div class="k"><button class="o">Uložiť zájazd</button><a class="btn s" href="admin.php">Späť bez uloženia</a></div></form>
 <?php else: $stare = array_filter($data, fn($z) => $z['verejny'] && buduce($z) && $z['overene'] < date('Y-m-d')); ?>
 <h1>Správa zájazdov</h1><div class="k"><a class="btn o" href="?novy">Pridať zájazd</a><a class="btn s" href="./">Pozrieť web</a><form method="post" class="i"><?= $token ?><button class="s" name="a" value="von">Odhlásiť</button></form></div>
+<?php $skryte = count(array_filter($data, fn($z) => !empty($z['auto']) && !$z['verejny'] && buduce($z))); if ($skryte): ?><form method="post" onsubmit="return confirm('Zverejniť <?= $skryte ?> stiahnutých zájazdov? Najprv musí CK súhlasiť.')"><?= $token ?><p><?= $skryte ?> stiahnutých zájazdov čaká na zverejnenie. <button class="o" name="a" value="vsetky">Zverejniť stiahnuté</button></p></form><?php endif ?>
 <h2><?= count($data) ?> v databáze, dnes treba overiť: <?= count($stare) ?></h2>
 <?php uasort($data, fn($x, $y) => strcmp($x['overene'], $y['overene'])); foreach ($data as $id => $z): $b = buduce($z); ?>
 <div class="z"><h3><?= e($z['nazov']) ?></h3><p><?= e($z['krajina'].' · '.$z['ck']) ?> · voľné termíny: <?= count($b) ?><br><?php
 if (!$z['verejny']) echo 'Skrytý na webe'; elseif (!$b) echo '<span class="zle">Bez voľného termínu, na webe sa neukazuje</span>';
-elseif ($z['overene'] >= date('Y-m-d')) echo 'Cena dnes overená'; else echo '<span class="zle">'.($z['overene'] < '2001' ? 'Cena zatiaľ neoverená' : 'Naposledy overené '.$dat($z['overene'])).(overene($z) ? '' : ' – zákazník cenu nevidí').'</span>'; ?></p>
+elseif ($z['overene'] >= date('Y-m-d')) echo 'Cena dnes overená'; else echo '<span class="zle">'.($z['overene'] < '2001' ? 'Cena zatiaľ neoverená' : 'Naposledy overené '.$dat($z['overene'])).(overene($z) ? '' : ' – zákazník cenu nevidí').'</span>'; if (!empty($z['nezahrna'])) echo '<br>V cene nie je: '.e(mb_strimwidth($z['nezahrna'], 0, 260, '…')); ?></p>
 <div class="k"><?php if ($z['odkaz']) echo '<a class="btn s" target="_blank" rel="noopener noreferrer" href="'.e($z['odkaz']).'">Otvoriť v CK</a>' ?><form method="post" class="i"><?= $token ?><input type="hidden" name="id" value="<?= e($id) ?>"><button name="a" value="over">Cena sedí</button></form><a class="btn s" href="?id=<?= e($id) ?>">Upraviť</a><form method="post" class="i" onsubmit="return confirm('Naozaj vymazať tento zájazd?')"><?= $token ?><input type="hidden" name="id" value="<?= e($id) ?>"><button class="s" name="a" value="zmaz">Vymazať</button></form></div></div>
 <?php endforeach; endif ?></main></body></html>
