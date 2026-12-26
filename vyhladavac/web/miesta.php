@@ -2,6 +2,7 @@
 // Obrázky miest: [krajina ('' = všetky), čo hľadať v názve zájazdu, názov súboru]. Platí prvý riadok, ktorý sedí a má nahratý obrázok.
 // Súbor patrí do foto/miesta, napr. nesebar.jpg. Ďalšie obrázky toho istého miesta: nesebar-2.jpg, nesebar-3.jpg; striedajú sa.
 return [
+    ['Česko', 'advent.*Prah', 'advent-praha'],
     ['', 'advent|vianoč', 'advent'],
     ['Bulharsko', 'Bansko', 'bansko'],
     ['', 'lyžova', 'lyzovacka'],
